@@ -220,7 +220,13 @@ export default class PerplexContentBlocksBlockElement extends UmbLitElement {
 
     onBlockUpdate = (block: PerplexContentBlocksBlock) => {
         if (this.definition == null) return;
-        this.dispatchEvent(new PcbBlockUpdatedEvent(block, this.definition, this.section, this.ctx.editorId));
+        // The dataset holds the block it was created with, so only take its content values and merge them into the
+        // current block. Otherwise a property edit would revert later changes such as layoutId or isDisabled.
+        const updatedBlock: PerplexContentBlocksBlock = {
+            ...this.block,
+            content: { ...this.block.content, values: block.content.values },
+        };
+        this.dispatchEvent(new PcbBlockUpdatedEvent(updatedBlock, this.definition, this.section, this.ctx.editorId));
     };
 
     async firstUpdated() {
