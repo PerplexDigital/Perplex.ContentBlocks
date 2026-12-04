@@ -13,15 +13,16 @@ import {
 } from '@umbraco-cms/backoffice/external/lit';
 import type { UmbPropertyTypeContainerModel, UmbPropertyTypeModel } from '@umbraco-cms/backoffice/content-type';
 import { PerplexContentBlocksPropertyDatasetContext } from '../../editor/perplex-content-blocks-dataset-context.ts';
+import { PerplexContentBlocksBlockWorkspaceContext } from '../../editor/perplex-content-blocks-block-workspace-context.ts';
 import { UmbDataTypeDetailModel } from '@umbraco-cms/backoffice/data-type';
 import { UmbDocumentTypeDetailModel } from '@umbraco-cms/backoffice/document-type';
 import { UMB_VALIDATION_CONTEXT, UmbValidationController } from '@umbraco-cms/backoffice/validation';
+import { UmbRoutePathAddendumContext } from '@umbraco-cms/backoffice/router';
 import { Group, PerplexBlockDefinition, PerplexContentBlocksBlock, Section, Tab } from '../../types.ts';
 import { PcbBlockLayoutChangeEvent, PcbBlockUpdatedEvent, ON_BLOCK_REMOVE } from '../../events/block.ts';
 
 import baseStyles from './../../css/base.css?inline';
 import { PcbDragAndDrop } from '../dragAndDrop/pcb-drag-and-drop.ts';
-import { propertyAliasPrefix } from '../../utils/block.ts';
 import { consume } from '@lit/context';
 import { pcbEditorContext } from '../../context';
 import { PcbEditorContext } from '../../context/pcb-editor-context.ts';
@@ -103,6 +104,10 @@ export default class PerplexContentBlocksBlockElement extends UmbLitElement {
 
     #propertyDatasetContext?: PerplexContentBlocksPropertyDatasetContext;
 
+    // Scopes modal routes per block (same mechanism as Umbraco's UmbBlockEntryContext), so nested properties
+    // can keep their real aliases without clashing with the same alias in another block.
+    #pathAddendum = new UmbRoutePathAddendumContext(this);
+
     #validationContext!: UmbValidationController;
 
     @consume({ context: pcbEditorContext })
@@ -123,6 +128,8 @@ export default class PerplexContentBlocksBlockElement extends UmbLitElement {
         if (errors.length > 0) {
             throw new Error(errors.join(' | '));
         }
+
+        this.#pathAddendum.setAddendum(this.block.id);
 
         this.addEventListener('dragstart', this.onDragStart);
         this.addEventListener('dragend', this.onDragEnd);
@@ -265,6 +272,13 @@ export default class PerplexContentBlocksBlockElement extends UmbLitElement {
                     this.definition!.name,
                     this.block,
                     this.onBlockUpdate,
+                    alias => this.#editorAliasOf(alias),
+                );
+                new PerplexContentBlocksBlockWorkspaceContext(
+                    this,
+                    this.definition!.name,
+                    this.block,
+                    this.#propertyDatasetContext,
                 );
             }
 
@@ -466,6 +480,11 @@ export default class PerplexContentBlocksBlockElement extends UmbLitElement {
         }
     }
 
+    #editorAliasOf(propertyAlias: string): string | undefined {
+        const property = this.properties.find(p => p.alias === propertyAlias);
+        return property ? this.#dataTypes[property.dataType.unique]?.editorAlias : undefined;
+    }
+
     render() {
         if (!this.ok) {
             return nothing;
@@ -517,7 +536,7 @@ export default class PerplexContentBlocksBlockElement extends UmbLitElement {
 
                                       return html` <umb-property
                                           .dataPath=${`${this.dataPath}.${this.block.id}.${property.alias}`}
-                                          .alias=${propertyAliasPrefix(this.block) + property.alias}
+                                          .alias=${property.alias}
                                           .label=${property.name}
                                           .description=${property.description}
                                           .appearance=${property.appearance}
