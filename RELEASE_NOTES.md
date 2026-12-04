@@ -2,6 +2,14 @@
 
 Summary of changes in each release. For a full changelog see [the commit history](https://github.com/PerplexDigital/Perplex.ContentBlocks/commits/master).
 
+## v4.1.0 - <sub><sup>TBD</sup></sub>
+
+- Added support for [Umbraco.AI](https://github.com/umbraco/Umbraco.AI) prompt property actions on properties inside blocks.
+  - Each block now provides a block workspace context (`UMB_BLOCK_WORKSPACE_CONTEXT`), so Umbraco.AI handles block properties like native Umbraco blocks: the prompt receives the block's current values and inserting the result updates the block.
+  - Properties inside a block now use their real alias instead of an alias prefixed with the block id. Modal routes are scoped per block with a route path addendum instead, like Umbraco's own block editors. Extensions that relied on the prefixed alias need to be updated.
+  - Inside a block, workspace lookups now find the block instead of the document (the same as Umbraco's inline Block List editing). As a result, editors such as the Rich Text Editor and Block List no longer show their culture variance warning inside a block, and workspace conditions (`Umb.Condition.WorkspaceAlias`, `Umb.Condition.WorkspaceEntityType`) evaluate against the block.
+- Fixed a property edit reverting an earlier layout change or hide/show of the same block.
+
 ## v4.0.7 - <sub><sup>2026-11-11</sup></sub>
 
 - Fixed block titles being hidden in some scenarios when a block name template contains multiple properties.
