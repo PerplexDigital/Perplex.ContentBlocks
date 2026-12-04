@@ -2,7 +2,7 @@
 
 Summary of changes in each release. For a full changelog see [the commit history](https://github.com/PerplexDigital/Perplex.ContentBlocks/commits/master).
 
-## v4.1.0 - <sub><sup>TBD</sup></sub>
+## v4.1.0 - <sub><sup>2026-12-04</sup></sub>
 
 - Added support for [Umbraco.AI](https://github.com/umbraco/Umbraco.AI) prompt property actions on properties inside blocks.
   - Each block now provides a block workspace context (`UMB_BLOCK_WORKSPACE_CONTEXT`), so Umbraco.AI handles block properties like native Umbraco blocks: the prompt receives the block's current values and inserting the result updates the block.
